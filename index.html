@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Voice — University Grievances Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --accent: #e8c547;
+    --accent2: #ff6b6b;
+    --accent3: #6bcbff;
+    --text: #f0ede8;
+    --muted: #6b6b7a;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Animated grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.6;
+  }
+
+  /* Glowing orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    pointer-events: none;
+    animation: drift 20s ease-in-out infinite;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; right: -100px; animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; left: -100px; animation-delay: -7s; }
+  .orb-3 { width: 300px; height: 300px; background: var(--accent3); top: 50%; left: 50%; animation-delay: -14s; }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  /* Header */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(16px);
+  }
+
+  .logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(56px, 9vw, 120px);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 900px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.4s;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 480px;
+    line-height: 1.7;
+    margin-top: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.6s;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 52px;
+    align-items: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.8s;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--accent);
+    color: #0a0a0f;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 16px 36px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 48px rgba(232,197,71,0.3); }
+
+  .arrow-icon {
+    transition: transform 0.2s ease;
+  }
+  .btn-primary:hover .arrow-icon { transform: translateX(4px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: all 0.2s ease;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    margin-top: 80px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 700px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 1s;
+  }
+
+  .stat-item {
+    flex: 1;
+    padding: 20px 28px;
+    border-right: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  /* Diagonal divider */
+  .divider {
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+    margin: 0;
+  }
+  .divider svg { display: block; }
+
+  /* Cards section */
+  .section {
+    padding: 100px 48px;
+    background: var(--surface);
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    max-width: 600px;
+    line-height: 1.15;
+    margin-bottom: 60px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+  .card:hover::before { transform: scaleX(1); }
+  .card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); }
+
+  .card-1 { --card-accent: var(--accent); }
+  .card-2 { --card-accent: var(--accent2); }
+  .card-3 { --card-accent: var(--accent3); }
+
+  .card-icon {
+    font-size: 32px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .card-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Process section */
+  .process {
+    padding: 100px 48px;
+    background: var(--bg);
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 700px;
+    margin: 0 auto;
+    margin-top: 60px;
+  }
+
+  .step {
+    display: flex;
+    gap: 32px;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    opacity: 0;
+    transform: translateX(-20px);
+    animation: slideIn 0.6s ease forwards;
+  }
+  .step:nth-child(1) { animation-delay: 0.1s; }
+  .step:nth-child(2) { animation-delay: 0.25s; }
+  .step:nth-child(3) { animation-delay: 0.4s; }
+  .step:nth-child(4) { animation-delay: 0.55s; }
+
+  @keyframes slideIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--border);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 60px;
+    position: relative;
+    top: -8px;
+  }
+
+  .step-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .step-content p {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Categories */
+  .categories {
+    padding: 100px 48px;
+    background: var(--surface);
+  }
+
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 48px;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    padding: 10px 20px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.25s ease;
+    cursor: default;
+  }
+
+  .tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,197,71,0.05);
+  }
+
+  .tag.active {
+    background: var(--accent);
+    color: #0a0a0f;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Bottom CTA */
+  .bottom-cta {
+    padding: 120px 48px;
+    text-align: center;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bottom-cta::before {
+    content: 'SPEAK';
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 300px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.015);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .bottom-cta h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900;
+    line-height: 1.1;
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .bottom-cta p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 440px;
+    margin: 0 auto 48px;
+    line-height: 1.7;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+  }
+
+  .footer-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .anon-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent3);
+    border: 1px solid rgba(107,203,255,0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(107,203,255,0.04);
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Marquee */
+  .marquee-wrapper {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+    background: rgba(232,197,71,0.03);
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 48px;
+    animation: marquee 25s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .marquee-item span {
+    color: var(--accent);
+    margin: 0 24px;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    header { padding: 16px 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .section, .process, .categories, .bottom-cta { padding: 60px 24px; }
+    footer { padding: 24px; flex-direction: column; gap: 16px; text-align: center; }
+    .stats-bar { flex-direction: column; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<header>
+  <div class="logo">⬡ UniVoice</div>
+  <div class="badge">Student Grievances Portal</div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="eyebrow">Your university. Your rules.</div>
+  <h1>Every <em>voice</em><br>deserves to<br>be heard.</h1>
+  <p class="hero-sub">A safe, anonymous space for students to raise concerns, report issues, and drive real change across campus.</p>
+
+  <div class="cta-row">
+    <a href="submit.html" class="btn-primary">
+      Submit a Grievance
+      <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#how-it-works" class="btn-ghost">Learn how it works ↓</a>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Anonymous</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">48h</div>
+      <div class="stat-label">Avg Response</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">847</div>
+      <div class="stat-label">Issues Resolved</div>
+    </div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee-wrapper">
+  <div class="marquee-track">
+    <span class="marquee-item">Academic Integrity <span>✦</span></span>
+    <span class="marquee-item">Campus Safety <span>✦</span></span>
+    <span class="marquee-item">Faculty Conduct <span>✦</span></span>
+    <span class="marquee-item">Infrastructure <span>✦</span></span>
+    <span class="marquee-item">Mental Health <span>✦</span></span>
+    <span class="marquee-item">Financial Aid <span>✦</span></span>
+    <span class="marquee-item">Discrimination <span>✦</span></span>
+    <span class="marquee-item">Hostel Issues <span>✦</span></span>
+    <span class="marquee-item">Academic Integrity <span>✦</span></span>
+    <span class="marquee-item">Campus Safety <span>✦</span></span>
+    <span class="marquee-item">Faculty Conduct <span>✦</span></span>
+    <span class="marquee-item">Infrastructure <span>✦</span></span>
+    <span class="marquee-item">Mental Health <span>✦</span></span>
+    <span class="marquee-item">Financial Aid <span>✦</span></span>
+    <span class="marquee-item">Discrimination <span>✦</span></span>
+    <span class="marquee-item">Hostel Issues <span>✦</span></span>
+  </div>
+</div>
+
+<!-- Why it matters -->
+<section class="section">
+  <div class="section-label">Why it matters</div>
+  <div class="section-title">Built around student rights — not red tape.</div>
+
+  <div class="cards-grid">
+    <div class="card card-1">
+      <div class="card-icon">🔒</div>
+      <div class="card-title">Fully Anonymous</div>
+      <p class="card-text">No login required. No IP tracking. Your identity is never stored or linked to your submission. Speak freely without fear.</p>
+    </div>
+    <div class="card card-2">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Fast Resolution</div>
+      <p class="card-text">Each grievance is routed to the relevant department within 24 hours. Track status updates without revealing who you are.</p>
+    </div>
+    <div class="card card-3">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Transparent Impact</div>
+      <p class="card-text">Aggregated trends are shared monthly with student councils and admin — turning individual voices into systemic change.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="process" id="how-it-works">
+  <div style="max-width:700px; margin:0 auto;">
+    <div class="section-label">How it works</div>
+    <div class="section-title" style="max-width:100%">Simple. Private. Effective.</div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>Choose a category</h3>
+        <p>Select the area your grievance falls under — academic, administrative, infrastructure, mental health, or campus life.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Describe the issue</h3>
+        <p>Write freely. Include dates, departments, or any relevant details. The more context, the faster it can be addressed.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Submit anonymously</h3>
+        <p>Hit send. Your submission is encrypted and stripped of metadata. You receive a unique tracking code — no personal info needed.</p>
+      </div>
+    </div>
+    <div class="step" style="border-bottom:none;">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>We take action</h3>
+        <p>The grievance committee reviews, responds, and escalates if needed. Resolutions are logged publicly in an anonymised summary.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="categories">
+  <div class="section-label">Issue categories</div>
+  <div class="section-title">What can you report?</div>
+  <div class="tag-cloud">
+    <div class="tag active">All Categories</div>
+    <div class="tag">Academic Misconduct</div>
+    <div class="tag">Grading Disputes</div>
+    <div class="tag">Faculty Behavior</div>
+    <div class="tag">Hostel & Accommodation</div>
+    <div class="tag">Campus Safety</div>
+    <div class="tag">Discrimination & Harassment</div>
+    <div class="tag">Financial Aid</div>
+    <div class="tag">Mess & Canteen</div>
+    <div class="tag">Library & Resources</div>
+    <div class="tag">Mental Health Support</div>
+    <div class="tag">Infrastructure</div>
+    <div class="tag">Extracurricular</div>
+    <div class="tag">Administrative Delays</div>
+    <div class="tag">Placement Cell</div>
+    <div class="tag">Other</div>
+  </div>
+</section>
+
+<!-- Bottom CTA -->
+<section class="bottom-cta">
+  <h2>Don't stay<br><em>silent.</em></h2>
+  <p>Your experience matters. Whether it's something small or something that urgently needs attention — this is your platform.</p>
+  <a href="submit.html" class="btn-primary" style="font-size:16px; padding:18px 48px;">
+    File a Grievance Anonymously
+    <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+</section>
+
+<footer>
+  <div class="footer-note">© 2025 University Grievances Portal · All submissions encrypted</div>
+  <div class="anon-badge">
+    <div class="dot"></div>
+    100% Anonymous — No data retained
+  </div>
+</footer>
+
+<script>
+  // Tag cloud interactivity
+  document.querySelectorAll('.tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+      tag.classList.add('active');
+    });
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Counter animation
+  const counters = document.querySelectorAll('.stat-num');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const text = el.innerText;
+        if (text === '847') {
+          let count = 0;
+          const timer = setInterval(() => {
+            count += 13;
+            if (count >= 847) { count = 847; clearInterval(timer); }
+            el.innerText = count;
+          }, 20);
+        }
+        observer.unobserve(el);
+      }
+    });
+  });
+  counters.forEach(c => observer.observe(c));
+</script>
+</body>
+</html>

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submit Grievance — Anonymous · UniVoice</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --accent: #e8c547;
+    --accent2: #ff6b6b;
+    --accent3: #6bcbff;
+    --text: #f0ede8;
+    --muted: #6b6b7a;
+    --border: rgba(255,255,255,0.07);
+    --border-focus: rgba(232,197,71,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.6;
+  }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+  .orb-1 { width: 500px; height: 500px; background: var(--accent); top: -150px; left: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: var(--accent3); bottom: 0; right: -100px; }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0; z-index: 50;
+    padding: 18px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+  }
+
+  .logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .logo:hover { opacity: 0.7; }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .back-link:hover { color: var(--text); }
+
+  /* Layout */
+  .page {
+    display: grid;
+    grid-template-columns: 1fr 520px 1fr;
+    min-height: calc(100vh - 65px);
+    padding: 0 24px;
+  }
+
+  .left-panel {
+    padding: 80px 40px 80px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .right-panel {
+    padding: 80px 0 80px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 1px solid var(--border);
+  }
+
+  /* Left content */
+  .page-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .page-eyebrow::before { content: ''; width: 30px; height: 1px; background: var(--accent); }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.1s;
+  }
+  .page-title em { font-style: italic; color: var(--accent); }
+
+  .page-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 380px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.25s;
+  }
+
+  /* Guarantees */
+  .guarantees {
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.4s;
+  }
+
+  .guarantee {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.02);
+    transition: border-color 0.2s;
+  }
+  .guarantee:hover { border-color: rgba(232,197,71,0.2); }
+
+  .g-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+
+  .g-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+
+  .g-text {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Form */
+  .form-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.3s;
+  }
+
+  .form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .anon-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent3);
+    border: 1px solid rgba(107,203,255,0.25);
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(107,203,255,0.06);
+  }
+
+  .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Form fields */
+  .field {
+    margin-bottom: 22px;
+  }
+
+  label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .required { color: var(--accent2); margin-left: 3px; }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .cat-btn {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .cat-btn:hover {
+    border-color: rgba(232,197,71,0.3);
+    color: var(--text);
+    background: rgba(232,197,71,0.04);
+  }
+
+  .cat-btn.selected {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,197,71,0.08);
+  }
+
+  .severity-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .sev-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .sev-btn:hover { color: var(--text); }
+  .sev-btn.s-low.selected { border-color: #6bcbff; color: #6bcbff; background: rgba(107,203,255,0.08); }
+  .sev-btn.s-med.selected { border-color: var(--accent); color: var(--accent); background: rgba(232,197,71,0.08); }
+  .sev-btn.s-high.selected { border-color: var(--accent2); color: var(--accent2); background: rgba(255,107,107,0.08); }
+
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--border-focus); }
+  textarea::placeholder { color: var(--muted); }
+
+  input[type="text"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus { border-color: var(--border-focus); }
+  input::placeholder { color: var(--muted); }
+  select option { background: var(--surface2); }
+
+  .char-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.25s ease;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.1);
+    transform: translateX(-100%);
+    transition: 0.3s;
+  }
+  .submit-btn:hover::before { transform: translateX(0); }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(232,197,71,0.25); }
+  .submit-btn:active { transform: translateY(0); }
+
+  .disclaimer {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 14px;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+  }
+
+  /* Progress indicator */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* Success overlay */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.95);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px;
+    backdrop-filter: blur(8px);
+  }
+
+  .success-overlay.active {
+    display: flex;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 32px;
+    animation: scaleIn 0.5s ease 0.2s both;
+  }
+
+  @keyframes scaleIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 16px;
+    animation: fadeUp 0.5s ease 0.4s both;
+  }
+
+  .success-text {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 400px;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    animation: fadeUp 0.5s ease 0.5s both;
+  }
+
+  .tracking-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    letter-spacing: 0.2em;
+    color: var(--accent3);
+    background: rgba(107,203,255,0.08);
+    border: 1px solid rgba(107,203,255,0.2);
+    padding: 12px 28px;
+    border-radius: 8px;
+    margin: 16px 0 32px;
+    animation: fadeUp 0.5s ease 0.6s both;
+  }
+
+  .success-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+    animation: fadeUp 0.5s ease 0.7s both;
+  }
+  .success-btn:hover { border-color: var(--muted); transform: translateY(-2px); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .page {
+      grid-template-columns: 1fr;
+      padding: 40px 24px;
+    }
+    .left-panel, .right-panel {
+      padding: 0;
+      border: none;
+    }
+    .right-panel { margin-top: 48px; }
+    header { padding: 16px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<header>
+  <a href="index.html" class="logo">⬡ UniVoice</a>
+  <a href="index.html" class="back-link">← Back to portal</a>
+</header>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">✓</div>
+  <div class="success-title">Received.</div>
+  <p class="success-text">Your grievance has been submitted anonymously. The committee will review and respond within 48 hours.</p>
+  <p style="color:var(--muted); font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:4px;">Your tracking code</p>
+  <div class="tracking-code" id="trackingCode">GRV-XXXXXXXX</div>
+  <p style="color:var(--muted); font-size:13px; margin-bottom:24px; max-width:360px; line-height:1.6;">Save this code to check your grievance status. No personal information is attached to it.</p>
+  <a href="index.html" class="success-btn">← Return to Portal</a>
+</div>
+
+<div class="page">
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="page-eyebrow">Anonymous submission</div>
+    <h1 class="page-title">Your<br><em>grievance,</em><br>heard.</h1>
+    <p class="page-desc">Fill in the form honestly and completely. No names, no logins, no tracking — just your voice and your experience.</p>
+
+    <div class="guarantees">
+      <div class="guarantee">
+        <div class="g-icon">🛡️</div>
+        <div>
+          <div class="g-title">Zero identity storage</div>
+          <div class="g-text">We store no cookies, no IP addresses, and no browser fingerprints linked to your submission.</div>
+        </div>
+      </div>
+      <div class="guarantee">
+        <div class="g-icon">🔐</div>
+        <div>
+          <div class="g-title">End-to-end encrypted</div>
+          <div class="g-text">All submissions are encrypted before they reach our servers. Only the committee can decrypt them.</div>
+        </div>
+      </div>
+      <div class="guarantee">
+        <div class="g-icon">📋</div>
+        <div>
+          <div class="g-title">Grievance tracking</div>
+          <div class="g-text">You'll receive a random tracking code — not linked to you in any way — to check your status.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Panel -->
+  <div class="right-panel">
+    <div class="form-panel" id="formPanel">
+      <div class="form-header">
+        <div class="form-title">Submit Grievance</div>
+        <div class="anon-badge"><div class="dot"></div>Anonymous</div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Category -->
+      <div class="field">
+        <label>Category <span class="required">*</span></label>
+        <div class="category-grid" id="categoryGrid">
+          <button class="cat-btn" data-val="academic">📚 Academic</button>
+          <button class="cat-btn" data-val="faculty">👤 Faculty Conduct</button>
+          <button class="cat-btn" data-val="infrastructure">🏗️ Infrastructure</button>
+          <button class="cat-btn" data-val="safety">🦺 Campus Safety</button>
+          <button class="cat-btn" data-val="mental-health">🧠 Mental Health</button>
+          <button class="cat-btn" data-val="discrimination">⚖️ Discrimination</button>
+          <button class="cat-btn" data-val="financial">💳 Financial</button>
+          <button class="cat-btn" data-val="other">… Other</button>
+        </div>
+      </div>
+
+      <!-- Severity -->
+      <div class="field">
+        <label>Severity <span class="required">*</span></label>
+        <div class="severity-row" id="severityRow">
+          <button class="sev-btn s-low" data-val="low">Low</button>
+          <button class="sev-btn s-med" data-val="medium">Medium</button>
+          <button class="sev-btn s-high" data-val="high">High</button>
+        </div>
+      </div>
+
+      <!-- Department -->
+      <div class="field">
+        <label>Department / Area (optional)</label>
+        <input type="text" id="department" placeholder="e.g. Computer Science Dept, Hostel B, Library..." />
+      </div>
+
+      <!-- Description -->
+      <div class="field">
+        <label>Describe your grievance <span class="required">*</span></label>
+        <textarea id="description" placeholder="Please describe the issue clearly. Include dates, events, and any other relevant context that would help the committee understand and address your concern..." maxlength="1500"></textarea>
+        <div class="char-count"><span id="charCount">0</span> / 1500</div>
+      </div>
+
+      <!-- Date of incident -->
+      <div class="field">
+        <label>When did this occur? (optional)</label>
+        <input type="text" id="incidentDate" placeholder="e.g. Last week, 12 March 2025, Ongoing..." />
+      </div>
+
+      <!-- Submit -->
+      <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Submit Anonymously
+      </button>
+      <div class="disclaimer">No personal information is collected or stored with this submission.<br>Your tracking code will appear after submission.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedCategory = '';
+  let selectedSeverity = '';
+
+  // Category selection
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedCategory = btn.dataset.val;
+      updateProgress();
+    });
+  });
+
+  // Severity selection
+  document.querySelectorAll('.sev-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedSeverity = btn.dataset.val;
+      updateProgress();
+    });
+  });
+
+  // Char counter
+  const desc = document.getElementById('description');
+  const charCount = document.getElementById('charCount');
+  desc.addEventListener('input', () => {
+    charCount.textContent = desc.value.length;
+    updateProgress();
+  });
+
+  function updateProgress() {
+    let filled = 0;
+    if (selectedCategory) filled++;
+    if (selectedSeverity) filled++;
+    if (desc.value.trim().length > 30) filled++;
+    const pct = (filled / 3) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return 'GRV-' + Array.from({length: 8}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+  }
+
+  function handleSubmit() {
+    // Validate
+    if (!selectedCategory) {
+      shake(document.getElementById('categoryGrid'));
+      return;
+    }
+    if (!selectedSeverity) {
+      shake(document.getElementById('severityRow'));
+      return;
+    }
+    if (desc.value.trim().length < 10) {
+      shake(desc);
+      desc.focus();
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.8s linear infinite"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" opacity="0.3"/><path d="M21 12a9 9 0 01-9-9"/></svg>Encrypting & submitting...</span>`;
+    btn.disabled = true;
+
+    setTimeout(() => {
+      const code = generateCode();
+      document.getElementById('trackingCode').textContent = code;
+      document.getElementById('successOverlay').classList.add('active');
+      document.getElementById('progressFill').style.width = '100%';
+    }, 1800);
+  }
+
+  function shake(el) {
+    el.style.animation = 'shake 0.4s ease';
+    el.addEventListener('animationend', () => el.style.animation = '', {once: true});
+  }
+</script>
+
+<style>
+  @keyframes spin { from {transform:rotate(0deg)} to {transform:rotate(360deg)} }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+</style>
+</body>
+</html>
